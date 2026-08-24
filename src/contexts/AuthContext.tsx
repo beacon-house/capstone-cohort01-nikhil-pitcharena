@@ -74,12 +74,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: { display_name: displayName, role },
+      },
     });
 
     if (error) throw error;
 
+    if (!data.session) {
+      throw new Error('Account created. Confirm the email we sent, then sign in. (For the demo, turn Confirm email OFF in Supabase Auth.)');
+    }
+
     if (data.user) {
-      const { error: profileError } = await supabase.from('profiles').insert({
+      const { error: profileError } = await supabase.from('profiles').upsert({
         id: data.user.id,
         email,
         display_name: displayName,

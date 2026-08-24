@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle } from 'lucide-react';
 import { SubmissionSuccessScreen } from './SubmissionSuccessScreen';
+import { requestAiFeedback } from '../../lib/aiFeedback';
 
 interface PitchFormData {
   title: string;
@@ -145,17 +146,7 @@ export function PitchSubmissionForm({ onComplete, onCancel, onViewPitch }: Pitch
         setSubmittedPitchTitle(formData.title);
         setShowSuccess(true);
 
-        const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-pitch-feedback`;
-        fetch(apiUrl, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ pitch_id: pitchId }),
-        }).catch(error => {
-          console.error('Error calling AI feedback function:', error);
-        });
+        void requestAiFeedback(pitchId);
       }
     } catch (error) {
       console.error('Error submitting pitch:', error);

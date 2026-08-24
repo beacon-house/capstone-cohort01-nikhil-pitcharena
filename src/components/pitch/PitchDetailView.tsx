@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { X, ThumbsUp, AlertCircle, TrendingUp, Lightbulb, Target, Loader2, CheckCircle } from 'lucide-react';
+import { requestAiFeedback } from '../../lib/aiFeedback';
 
 interface AIFeedback {
   strengths: string[];
@@ -60,21 +61,10 @@ export function PitchDetailView({ pitchId, onClose }: PitchDetailViewProps) {
   const retryAIFeedback = async () => {
     setRetryingFeedback(true);
     try {
-      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-pitch-feedback`;
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ pitch_id: pitchId }),
-      });
-
-      if (response.ok) {
-        await loadPitchDetail();
-      } else {
-        console.error('Failed to generate feedback');
-        alert('Failed to generate AI feedback. Please try again.');
+      const ok = await requestAiFeedback(pitchId);
+      await loadPitchDetail();
+      if (!ok) {
+        alert('AI scoring is not enabled on this deployment.');
       }
     } catch (error) {
       console.error('Error retrying feedback:', error);
